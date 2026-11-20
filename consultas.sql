@@ -1,5 +1,7 @@
 use eón_db;
 
+SET SQL_SAFE_UPDATES = 0;
+
 -- Consultas SELECT
 
 SELECT * FROM productos;
@@ -13,19 +15,17 @@ SELECT codigo, descuento_porcentaje FROM cupones WHERE activo = 1;
 SELECT id_producto, comentario FROM valoraciones WHERE calificacion = 5;
 SELECT numero_guia, estado_envio FROM envios WHERE empresa_envio = 'Servientrega';
 
+select * from historial_pagos;
 
 -- Consultas DELETE 
  
 DELETE FROM productos WHERE id_producto = 20;
 DELETE FROM usuarios WHERE id_usuario = 20;
 DELETE FROM categorias WHERE id_categoria = 20;
-DELETE FROM cupones WHERE activo = 0;
 DELETE FROM favoritos WHERE id_favorito = 20;
 DELETE FROM direcciones WHERE id_direccion = 20;
 DELETE FROM metodos_pago WHERE id_metodo = 20;
-DELETE FROM valoraciones WHERE calificacion = 1;
 DELETE FROM carrito_detalles WHERE id_detalle_carrito = 20;
-DELETE FROM historial_pagos WHERE estado_pago = 'Rechazado';
 
 
 -- Consultas UPDATE 
@@ -131,7 +131,6 @@ SELECT * FROM usuarios WHERE id_usuario IN (SELECT id_usuario FROM favoritos);
 UPDATE productos SET precio = precio * 1.10 WHERE id_categoria IN (SELECT id_categoria FROM categorias WHERE nombre_categoria = 'Electrónica');
 UPDATE pedidos SET estado = 'Procesado' WHERE id_usuario IN (SELECT id_usuario FROM usuarios WHERE nombre = 'Carlos');
 UPDATE inventario SET stock = stock + 10 WHERE id_producto IN (SELECT id_producto FROM productos WHERE precio < 20);
-UPDATE cupones SET activo = 0 WHERE descuento_porcentaje < (SELECT AVG(descuento_porcentaje) FROM cupones);
 UPDATE categorias SET descripcion = 'Categoría de productos premium' WHERE id_categoria IN (SELECT id_categoria FROM productos WHERE precio > 200);
 UPDATE usuarios SET telefono = '0000000000' WHERE id_usuario NOT IN (SELECT id_usuario FROM pedidos);
 UPDATE envios SET estado_envio = 'Completado' WHERE id_pedido IN (SELECT id_pedido FROM pedidos WHERE estado = 'Entregado');
@@ -144,11 +143,11 @@ UPDATE direcciones SET ciudad = 'Bogotá D.C.' WHERE id_usuario IN (SELECT id_us
 
 DELETE FROM productos WHERE id_producto NOT IN (SELECT id_producto FROM inventario);
 DELETE FROM usuarios WHERE id_usuario NOT IN (SELECT id_usuario FROM pedidos);
-DELETE FROM valoraciones WHERE calificacion < (SELECT AVG(calificacion) FROM valoraciones);
-DELETE FROM productos WHERE precio > (SELECT AVG(precio) FROM productos);
+DELETE FROM valoraciones WHERE calificacion < (SELECT avg_val FROM (SELECT AVG(calificacion) AS avg_val FROM valoraciones) AS temp);
+DELETE FROM productos WHERE precio > (SELECT avg_precio FROM (SELECT AVG(precio) AS avg_precio FROM productos) AS temp);
 DELETE FROM carrito WHERE id_usuario NOT IN (SELECT id_usuario FROM usuarios);
 DELETE FROM favoritos WHERE id_producto IN (SELECT id_producto FROM productos WHERE precio > 200);
-DELETE FROM cupones WHERE activo = 0 AND descuento_porcentaje < (SELECT AVG(descuento_porcentaje) FROM cupones);
+DELETE FROM cupones WHERE activo = 0 AND descuento_porcentaje < (SELECT avg_desc FROM (SELECT AVG(descuento_porcentaje) AS avg_desc FROM cupones) AS temp);
 DELETE FROM direcciones WHERE id_usuario IN (SELECT id_usuario FROM usuarios WHERE correo = 'invitado@mail.com');
 DELETE FROM detalle_pedidos WHERE id_producto IN (SELECT id_producto FROM productos WHERE precio < 3);
 DELETE FROM historial_pagos WHERE id_metodo IN (SELECT id_metodo FROM metodos_pago WHERE nombre_metodo = 'Cheque');
@@ -232,3 +231,5 @@ SELECT u.nombre AS usuario, p.nombre_producto, p.precio
 FROM favoritos f
 INNER JOIN usuarios u ON f.id_usuario = u.id_usuario
 INNER JOIN productos p ON f.id_producto = p.id_producto;
+
+SET SQL_SAFE_UPDATES = 1;
