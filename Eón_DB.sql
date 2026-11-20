@@ -12,7 +12,6 @@ CREATE TABLE usuarios (
     nombre VARCHAR(50) NOT NULL,
     apellido VARCHAR(50) NOT NULL,
     correo VARCHAR(100) UNIQUE NOT NULL,
-    -- SHA2 se usa para encriptar la contraseña convirtiéndola en un texto seguro de 256 bits
     contrasena VARCHAR(255) NOT NULL,
     telefono VARCHAR(20),
     fecha_registro TIMESTAMP DEFAULT CURRENT_TIMESTAMP
@@ -38,7 +37,7 @@ CREATE TABLE productos (
     descripcion TEXT,
     precio DECIMAL(10, 2) NOT NULL,
     id_categoria INT,
-    FOREIGN KEY (id_categoria) REFERENCES categorias(id_categoria)
+    FOREIGN KEY (id_categoria) REFERENCES categorias(id_categoria) ON DELETE CASCADE
 );
 
 CREATE TABLE inventario (
@@ -46,7 +45,7 @@ CREATE TABLE inventario (
     id_producto INT,
     stock INT NOT NULL,
     ubicacion_bodega VARCHAR(50),
-    FOREIGN KEY (id_producto) REFERENCES productos(id_producto)
+    FOREIGN KEY (id_producto) REFERENCES productos(id_producto) ON DELETE CASCADE
 );
 
 CREATE TABLE metodos_pago (
@@ -62,14 +61,14 @@ CREATE TABLE direcciones (
     ciudad VARCHAR(50) NOT NULL,
     codigo_postal VARCHAR(20),
     pais VARCHAR(50) NOT NULL,
-    FOREIGN KEY (id_usuario) REFERENCES usuarios(id_usuario)
+    FOREIGN KEY (id_usuario) REFERENCES usuarios(id_usuario) ON DELETE CASCADE
 );
 
 CREATE TABLE carrito (
     id_carrito INT AUTO_INCREMENT PRIMARY KEY,
     id_usuario INT,
     fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (id_usuario) REFERENCES usuarios(id_usuario)
+    FOREIGN KEY (id_usuario) REFERENCES usuarios(id_usuario) ON DELETE CASCADE
 );
 
 CREATE TABLE carrito_detalles (
@@ -77,8 +76,8 @@ CREATE TABLE carrito_detalles (
     id_carrito INT,
     id_producto INT,
     cantidad INT NOT NULL,
-    FOREIGN KEY (id_carrito) REFERENCES carrito(id_carrito),
-    FOREIGN KEY (id_producto) REFERENCES productos(id_producto)
+    FOREIGN KEY (id_carrito) REFERENCES carrito(id_carrito) ON DELETE CASCADE,
+    FOREIGN KEY (id_producto) REFERENCES productos(id_producto) ON DELETE CASCADE
 );
 
 CREATE TABLE pedidos (
@@ -87,7 +86,7 @@ CREATE TABLE pedidos (
     fecha_pedido TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     estado VARCHAR(50) NOT NULL,
     total DECIMAL(10, 2) NOT NULL,
-    FOREIGN KEY (id_usuario) REFERENCES usuarios(id_usuario)
+    FOREIGN KEY (id_usuario) REFERENCES usuarios(id_usuario) ON DELETE CASCADE
 );
 
 CREATE TABLE detalle_pedidos (
@@ -96,8 +95,8 @@ CREATE TABLE detalle_pedidos (
     id_producto INT,
     cantidad INT NOT NULL,
     precio_unitario DECIMAL(10, 2) NOT NULL,
-    FOREIGN KEY (id_pedido) REFERENCES pedidos(id_pedido),
-    FOREIGN KEY (id_producto) REFERENCES productos(id_producto)
+    FOREIGN KEY (id_pedido) REFERENCES pedidos(id_pedido) ON DELETE CASCADE,
+    FOREIGN KEY (id_producto) REFERENCES productos(id_producto) ON DELETE CASCADE
 );
 
 CREATE TABLE facturas (
@@ -105,7 +104,7 @@ CREATE TABLE facturas (
     id_pedido INT,
     fecha_emision TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     monto_total DECIMAL(10, 2) NOT NULL,
-    FOREIGN KEY (id_pedido) REFERENCES pedidos(id_pedido)
+    FOREIGN KEY (id_pedido) REFERENCES pedidos(id_pedido) ON DELETE CASCADE
 );
 
 CREATE TABLE envios (
@@ -114,7 +113,7 @@ CREATE TABLE envios (
     empresa_envio VARCHAR(50) NOT NULL,
     numero_guia VARCHAR(100) NOT NULL,
     estado_envio VARCHAR(50) NOT NULL,
-    FOREIGN KEY (id_pedido) REFERENCES pedidos(id_pedido)
+    FOREIGN KEY (id_pedido) REFERENCES pedidos(id_pedido) ON DELETE CASCADE
 );
 
 CREATE TABLE valoraciones (
@@ -124,16 +123,16 @@ CREATE TABLE valoraciones (
     calificacion INT CHECK (calificacion BETWEEN 1 AND 5),
     comentario TEXT,
     fecha TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (id_usuario) REFERENCES usuarios(id_usuario),
-    FOREIGN KEY (id_producto) REFERENCES productos(id_producto)
+    FOREIGN KEY (id_usuario) REFERENCES usuarios(id_usuario) ON DELETE CASCADE,
+    FOREIGN KEY (id_producto) REFERENCES productos(id_producto) ON DELETE CASCADE
 );
 
 CREATE TABLE favoritos (
     id_favorito INT AUTO_INCREMENT PRIMARY KEY,
     id_usuario INT,
     id_producto INT,
-    FOREIGN KEY (id_usuario) REFERENCES usuarios(id_usuario),
-    FOREIGN KEY (id_producto) REFERENCES productos(id_producto)
+    FOREIGN KEY (id_usuario) REFERENCES usuarios(id_usuario) ON DELETE CASCADE,
+    FOREIGN KEY (id_producto) REFERENCES productos(id_producto) ON DELETE CASCADE
 );
 
 CREATE TABLE cupones (
@@ -150,8 +149,8 @@ CREATE TABLE historial_pagos (
     monto_pagado DECIMAL(10, 2) NOT NULL,
     fecha_pago TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     estado_pago VARCHAR(50) NOT NULL,
-    FOREIGN KEY (id_pedido) REFERENCES pedidos(id_pedido),
-    FOREIGN KEY (id_metodo) REFERENCES metodos_pago(id_metodo)
+    FOREIGN KEY (id_pedido) REFERENCES pedidos(id_pedido) ON DELETE CASCADE,
+    FOREIGN KEY (id_metodo) REFERENCES metodos_pago(id_metodo) ON DELETE CASCADE
 );
 
 INSERT INTO roles (nombre_rol) VALUES 
@@ -371,4 +370,3 @@ INSERT INTO historial_pagos (id_pedido, id_metodo, monto_pagado, estado_pago) VA
 (13, 13, 120.00, 'Aprobado'), (14, 14, 55.00, 'Aprobado'), (15, 15, 110.00, 'Aprobado'),
 (16, 16, 5.00, 'Aprobado'), (17, 17, 150.00, 'Pendiente'), (18, 18, 19.99, 'Aprobado'),
 (19, 19, 599.98, 'Aprobado'), (20, 20, 24.99, 'Aprobado');
-
